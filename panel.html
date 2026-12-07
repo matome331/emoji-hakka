@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>絵文字で発動 操作</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="dock">
+  <!-- 操作ページ: OBSの「カスタムブラウザドック」に入れる。表示は index.html（ブラウザソース）が受け持つ -->
+  <main class="panel">
+    <span class="conn" id="conn" data-state="none"></span>
+
+    <!-- 灰色＝受付前、ピンク＝受付中（第○問と、そのお題で発動した人数） -->
+    <section class="lamp" id="lamp" data-open="false" aria-live="polite">
+      <span class="phase" id="phase">受付前</span>
+      <span class="tally"><b id="count">0</b>人 発動</span>
+    </section>
+
+    <div class="actions">
+      <button type="button" id="btnStart" class="go">受付開始</button>
+      <div class="row" id="roundRow" hidden>
+        <button type="button" id="btnNext" class="go next">次のお題へ</button>
+        <button type="button" id="btnStop" class="stop">終了</button>
+      </div>
+    </div>
+
+    <div class="field" id="wordsField">
+      <span class="head" id="wordsHead">発動する絵文字</span>
+      <input id="words" enterkeyhint="done" aria-labelledby="wordsHead" spellcheck="false" autocomplete="off">
+      <div class="tags" id="tags"></div>
+    </div>
+
+    <!-- 演出: 発動のたびに 1→2→3→4 の場所で順に再生。縮小画面の枠をドラッグで位置、下で場所ごとに動画と左右反転 -->
+    <section class="fx-set">
+      <div class="fx-head">
+        <span class="head">演出</span>
+        <button type="button" id="btnTest" class="play" aria-label="次の場所で試しに再生" title="次の場所で試しに再生">▶</button>
+      </div>
+      <div class="mini" id="mini" aria-label="配信画面での演出の位置"></div>
+      <div class="spots" id="spots"></div>
+    </section>
+  </main>
+  <script src="common.js"></script>
+  <script src="panel.js"></script>
+</body>
+</html>

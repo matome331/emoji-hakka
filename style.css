@@ -1,0 +1,149 @@
+:root {
+  --ink: #2d2840;
+  --muted: #7c7590;
+  --line: #d9d4e2;
+  --off: #ece9f1;   /* 受付前のランプ */
+  --lit: #f0507e;   /* 受付中のランプ・受付開始 */
+  --lit-deep: #c23660;
+  --ok: #34a86a;
+  --ng: #d9443a;
+  --gothic: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", sans-serif;
+
+  /* 演出の幅（位置は操作パネルの縮小画面で、場所ごとに決める） */
+  --fx-width: 360px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: transparent; color: var(--ink); font-family: var(--gothic); }
+body.dock { background: #fff; }
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--lit); outline-offset: 2px; }
+
+/* ---------- 操作ページ（ドック）: ドックの幅いっぱいに広がる ---------- */
+.panel {
+  display: grid; gap: 14px; padding: 12px 14px 16px; min-width: 280px;
+  font-size: 16px; font-weight: 500;
+}
+.head { font-size: 16px; font-weight: 700; color: var(--muted); }
+
+/* わんコメとのつながり: 点の色 */
+.conn { justify-self: end; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: var(--muted); margin-bottom: -6px; }
+.conn::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.conn::after { content: "わんコメ 接続中…"; }
+.conn[data-state="none"] { color: var(--ng); }
+.conn[data-state="none"]::before { background: var(--ng); }
+.conn[data-state="none"]::after { content: "配信画面が見つかりません"; }
+.conn[data-state="ok"]::before { background: var(--ok); }
+.conn[data-state="ok"]::after { content: "わんコメ"; }
+.conn[data-state="ng"] { color: var(--ng); }
+.conn[data-state="ng"]::before { background: var(--ng); }
+.conn[data-state="ng"]::after { content: "わんコメにつながっていません"; }
+.conn[data-state="demo"]::before { background: #d9a23a; }
+.conn[data-state="demo"]::after { content: "デモ"; }
+
+/* ランプ: 灰色＝受付前、ピンク＝受付中 */
+.lamp {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 8px;
+  padding: 14px 16px 12px; border-radius: 3px; background: var(--off); color: var(--muted);
+}
+.lamp[data-open="true"] { background: var(--lit); color: #fff; }
+.phase { font-size: 30px; font-weight: 900; line-height: 1.1; }
+.tally { font-size: 14px; font-weight: 700; white-space: nowrap; }
+.tally b { display: inline-block; font-size: 46px; font-weight: 900; line-height: .9; margin-right: 3px; font-variant-numeric: tabular-nums; }
+.lamp[data-open="false"] .tally { opacity: .55; }
+.lamp.flash { animation: flash .45s cubic-bezier(.34, 1.56, .64, 1); } /* #010 オーバーシュート */
+.tally b.bump { animation: bump .35s cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes flash { 40% { transform: scale(1.03); } }
+@keyframes bump { 40% { transform: scale(1.25); } }
+
+/* ボタン: 受付開始はランプと同じピンク、次のお題へは濃い色、終了は控えめ */
+.row { display: flex; gap: 8px; }
+.go {
+  flex: 1; width: 100%; padding: 13px; border: 0; border-radius: 3px;
+  font-size: 19px; font-weight: 900; color: #fff; background: var(--lit); box-shadow: 0 4px 0 var(--lit-deep);
+}
+.go:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--lit-deep); }
+.go.next { background: var(--ink); box-shadow: 0 4px 0 #15122a; }
+.go.next:active { box-shadow: 0 1px 0 #15122a; }
+.stop { flex: 0 0 72px; border: 2px solid var(--line); border-radius: 3px; background: #fff; font-size: 16px; font-weight: 700; color: var(--muted); }
+.stop:hover { border-color: var(--ink); color: var(--ink); }
+
+/* 発動する絵文字: 大きめの1行。空白で区切って複数 */
+.field { display: grid; gap: 6px; }
+.field input {
+  width: 100%; padding: 6px 10px; font: inherit; font-size: 28px; color: var(--ink);
+  border: 2px solid var(--line); border-radius: 3px; background: #fff;
+}
+.field input:focus { outline: none; border-color: var(--ink); }
+.field.empty input { border-color: var(--lit); border-style: dashed; }
+/* 登録した絵文字・言葉の札。どれか1つが入っていれば発動。× で外す */
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tags:empty { display: none; }
+.tag {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px;
+  border: 2px solid var(--ink); border-radius: 3px; background: #fff; font-size: 20px; font-weight: 700; line-height: 1.2;
+}
+.tag .x { font-size: 16px; color: var(--muted); }
+.tag:hover { border-color: var(--ng); }
+.tag:hover .x { color: var(--ng); }
+
+/* 演出: 縮小画面（配信画面の比率）で4か所の位置、その下で場所ごとの左右反転 */
+.fx-set { display: grid; gap: 8px; }
+.fx-head { display: flex; align-items: center; justify-content: space-between; }
+.play { width: 34px; height: 34px; padding: 0 0 0 2px; border: 0; border-radius: 3px; background: var(--ink); color: #fff; font-size: 14px; }
+.mini {
+  position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 3px;
+  background: repeating-conic-gradient(#f2eff6 0 25%, #fff 0 50%) 0 0 / 14px 14px; border: 2px solid var(--line);
+}
+.mini .box {
+  position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center;
+  border-radius: 3px; cursor: grab; touch-action: none; user-select: none;
+  font-size: 14px; font-weight: 900; color: #fff;
+  background: color-mix(in srgb, var(--c) 60%, transparent); border: 2px solid var(--c);
+}
+.mini .box.dragging { cursor: grabbing; z-index: 3; }
+/* 反転している場所は、枠の中の矢印が左向き */
+.mini .box::after { content: "→"; font-size: 11px; line-height: 1; }
+.mini .box.mirror::after { content: "←"; }
+/* 流れている最中の場所は塗りつぶして ▶ の印 */
+.mini .box.playing { background: var(--c); z-index: 2; }
+.mini .box.playing::before {
+  content: "▶"; position: absolute; top: -2px; left: -2px; width: 18px; height: 18px; border-radius: 2px 0 3px 0;
+  display: grid; place-items: center; font-size: 10px; background: var(--ink); color: #fff;
+}
+/* 次に流れる場所には「次」の印 */
+.mini .box.upcoming::before {
+  content: "次"; position: absolute; top: -2px; right: -2px; width: 18px; height: 18px; border-radius: 0 2px 0 3px;
+  display: grid; place-items: center; font-size: 11px; background: var(--ink); color: #fff;
+}
+.spots { display: grid; gap: 6px; }
+.spot { display: flex; align-items: center; gap: 6px; }
+.spot .no {
+  flex: 0 0 26px; height: 26px; padding: 0; display: grid; place-items: center; border-radius: 3px;
+  border: 2px solid var(--c); font-size: 14px; font-weight: 900; color: #fff; background: var(--c);
+}
+/* 番号を押すとその場所を使わない（縮小画面から消え、順番も飛ばす）。番号は枠だけ、行は薄く */
+.spot.off .no { background: #fff; color: var(--c); }
+.spot.off .pick, .spot.off .clear, .spot.off .check { opacity: .35; }
+/* 動画: 押すとファイルを選ぶ。標準のときは灰色の文字、選んだ動画は濃い文字 */
+.pick {
+  flex: 1; min-width: 0; height: 34px; padding: 0 8px; text-align: left;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  border: 2px solid var(--line); border-radius: 3px; background: #fff;
+  font-size: 16px; font-weight: 700; color: var(--muted);
+}
+.pick:hover { border-color: var(--ink); }
+.pick.custom { color: var(--ink); border-color: var(--c); }
+.clear { flex: 0 0 26px; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 3px; background: transparent; font-size: 16px; font-weight: 900; color: var(--muted); }
+.clear:hover { background: #fbe4e2; color: var(--ng); }
+.check { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font-size: 16px; font-weight: 700; cursor: pointer; }
+.check input { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); cursor: pointer; }
+
+/* ---------- 表示ページ（ブラウザソース 1920×1080、背景透明） ---------- */
+.stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+.fx {
+  position: absolute; width: var(--fx-width); /* left / top は場所ごとに script.js が入れる */
+  transform: translate(-50%, -50%); pointer-events: none;
+}
+.fx.mirror { transform: translate(-50%, -50%) scaleX(-1); }
+@media (prefers-reduced-motion: reduce) { .lamp.flash, .tally b.bump { animation-duration: .01s; } }

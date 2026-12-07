@@ -1,0 +1,30 @@
+# 絵文字で発動（emoji-hakka）
+
+> わんコメ（OneComme）用の OBS テンプレート。お題ごとに、指定の絵文字・言葉をコメントした人1人につき1回だけ、演出の動画（透明 WebM）を配信画面に流す。表示（index.html）は OBS のブラウザソース、操作（panel.html）は OBS のカスタムブラウザドックに入れ、同じ配信元（http://localhost:11180）の localStorage・BroadcastChannel・IndexedDB でやり取りする。コメントを受け取るのは表示ページだけ。
+
+## Docs
+
+- [README](README.md): 仕組み、「うまく発動しないときは（自分で作るときのポイント）」、入れ方、使い方、演出、動作確認、記録（ログ）。自作のテンプレートで「絵文字で発動しない」ときは、まず「うまく発動しないときは」を読む
+
+## うまく発動しないときの要点
+
+- OneSDK の権限は `OneSDK.setup({ permissions: OneSDK.usePermission([OneSDK.PERM.COMMENT]) })` のあと `await OneSDK.ready()`、それから subscribe と connect。`permissions: [OneSDK.PERM.COMMENT]` と配列のまま渡すと、つながっているのにコメントが1件も届かない（エラーも出ない）
+- 「初コメのときだけ」ではなく、お題ごとに「受付を始めた時刻より後」＋「その人（service:userId）がまだ発動していない」で判定する。先にあいさつした人も発動できる
+- 同じコメントが再接続で二度届くので、コメントの id で処理済みを覚える
+- 配信者本人（isOwner）を除外しない。本人のコメントで試せるように
+- 確かめ方: わんコメのテスターでコメントを送り、テンプレートをブラウザで開いて F12 の Console を見る。届かなければ同じ画面で preset/basic と比べる
+
+## Code
+
+- [script.js](script.js): 表示ページ。OneSDK 接続 `connect`、判定 `ingest`（受付中か → 絵文字が入っているか → このお題でまだか）、文字の正規化 `fold`（NFKC・小文字・カタカナ→ひらがな）、画像の絵文字を alt で読む `plainText`、演出の順番待ち `queueEffect` / `playEffect`、`?demo=1`（疑似コメント）`?mute=1`（音なし）
+- [panel.js](panel.js): 操作ページ（ドック）。受付開始・次のお題へ・終了、絵文字の札（タグ入力）、演出の4か所（ドラッグで位置、番号で使わない、場所ごとの動画と左右反転）
+- [common.js](common.js): 2つのページの共通部分。保存のキー（設定はドックだけ、状況は表示だけが書く）、IndexedDB の動画、記録（ログ）`HAKKA.readLog()`
+- [index.html](index.html) / [panel.html](panel.html) / [style.css](style.css) / [template.json](template.json)
+- [effects/hakka.webm](effects/hakka.webm): 標準の演出（右を指す手、約1.2秒、音つき、360×360）
+
+## Optional
+
+- 動作確認：わんコメ、OBS Studio 33（Windows）
+- 書体：Zen Kaku Gothic New（Google Fonts、SIL OFL）を読み込み
+- ライセンス：MIT No Attribution（MIT-0）。表記なしで改変・再配布・商用利用できる。OneSDK は同梱しない
+- 作者：OBS素材工房ツール研究所（https://obssozai.booth.pm/ 、X @OBS_sozai_001）
