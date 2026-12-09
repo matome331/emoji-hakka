@@ -93,6 +93,7 @@
     const v = document.createElement('video');
     v.className = 'fx' + (spot.mirror ? ' mirror' : '');
     v.style.left = spot.x * 100 + '%'; v.style.top = spot.y * 100 + '%';
+    if (spot.w) v.style.width = spot.w + 'px'; // 場所ごとの大きさ（なければ --fx-width）
     v.src = H.srcOf(i); v.playsInline = true;
     if ((params.has('demo') && !params.has('sound')) || params.has('mute')) v.muted = true; // デモと ?mute=1 は音なし（?demo=1&sound=1 で音あり）
     document.getElementById('stage').append(v);

@@ -102,6 +102,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
   background: color-mix(in srgb, var(--c) 60%, transparent); border: 2px solid var(--c);
 }
 .mini .box.dragging { cursor: grabbing; z-index: 3; }
+.mini .box.sizing { z-index: 3; }
+/* 右下の角: ドラッグで大きさ */
+.mini .box .grip {
+  position: absolute; right: -2px; bottom: -2px; width: 14px; height: 14px; cursor: nwse-resize; touch-action: none;
+  background: linear-gradient(135deg, transparent 50%, var(--ink) 50%); border-bottom-right-radius: 3px;
+}
+.mini .box .label { pointer-events: none; }
 /* 反転している場所は、枠の中の矢印が左向き */
 .mini .box::after { content: "→"; font-size: 11px; line-height: 1; }
 .mini .box.mirror::after { content: "←"; }

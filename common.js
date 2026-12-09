@@ -12,6 +12,7 @@ window.HAKKA = (() => { // F12 の Console から HAKKA.readLog() で記録を�
   const FX_SRC = 'effects/hakka.webm';
 
   // spots: 演出を出す4か所（x, y は配信画面の左上を 0、右下を 1 とした中心の位置）・左右反転・選んだ動画の名前・off（使わない）
+  //        w（演出の幅 px。なければ style.css の --fx-width ＝ 初期 360。前の版の設定は w なしで読む）
   // 標準の演出（右を指す手）が画面の内側を向くように、右側の2か所（2・4）は左右反転しておく
   const defaultSpots = () => [[.2, .3], [.8, .3], [.2, .72], [.8, .72]].map(([x, y]) => ({ x, y, mirror: x > .5, file: null }));
   const read = (key, base) => {

@@ -70,10 +70,12 @@
   });
   setInterval(() => { live = H.loadLive(); render(); }, 1500);
 
-  // ---------- 演出の場所: 縮小画面の枠をドラッグで位置、下の行で場所ごとに動画と左右反転 ----------
+  // ---------- 演出の場所: 縮小画面の枠をドラッグで位置、右下の角をドラッグで大きさ、下の行で場所ごとに動画と左右反転 ----------
   const COLORS = ['#e0708f', '#5f8fd6', '#d9a23a', '#4fa77a'];
   const W = 1920;
   const aspect = [1, 1, 1, 1]; // 場所ごとの動画の 高さ÷幅（縮小画面の枠の形に使う）
+  const baseWidth = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fx-width')) || 360;
+  const widthOf = (spot) => spot.w || baseWidth(); // 配信画面での幅（px）
   async function measure(i) {
     await H.loadVideo(i, settings.spots[i].file);
     const v = document.createElement('video');
@@ -99,7 +101,31 @@
   const rows = [];
   const boxes = settings.spots.map((_, i) => {
     const box = document.createElement('div');
-    box.className = 'box'; box.textContent = i + 1;
+    box.className = 'box';
+    const label = Object.assign(document.createElement('span'), { className: 'label', textContent: i + 1 });
+    // 右下の角: ドラッグで大きさ（中心はそのまま）。ダブルクリックで元の大きさ
+    const grip = Object.assign(document.createElement('span'), { className: 'grip' });
+    grip.setAttribute('aria-label', (i + 1) + 'の大きさ');
+    box.append(label, grip);
+    grip.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      e.stopPropagation();
+      const spot = settings.spots[i];
+      grip.setPointerCapture(e.pointerId); box.classList.add('sizing');
+      const move = (ev) => {
+        const r = $('mini').getBoundingClientRect(), sx = r.width / W;
+        const cx = r.left + spot.x * r.width, cy = r.top + spot.y * r.height;
+        const half = Math.max(Math.abs(ev.clientX - cx), Math.abs(ev.clientY - cy) / aspect[i]);
+        spot.w = Math.round(Math.min(W, Math.max(60, (2 * half) / sx)));
+        label.textContent = spot.w; // 大きさを変えている間は幅（px）を出す
+        drawBox(i);
+      };
+      const up = () => { box.classList.remove('sizing'); label.textContent = i + 1; grip.removeEventListener('pointermove', move); save(); };
+      grip.addEventListener('pointermove', move);
+      grip.addEventListener('pointerup', up, { once: true });
+      grip.addEventListener('pointercancel', up, { once: true });
+    });
+    grip.addEventListener('dblclick', (e) => { e.stopPropagation(); delete settings.spots[i].w; save(); drawBox(i); });
     box.style.setProperty('--c', COLORS[i]);
     box.addEventListener('pointerdown', (e) => {
       if (e.button !== 0) return;
@@ -160,7 +186,7 @@
   function drawBox(i) {
     const spot = settings.spots[i], box = boxes[i];
     const sx = $('mini').clientWidth / W;
-    const w = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fx-width')) || 360) * sx;
+    const w = widthOf(spot) * sx;
     Object.assign(box.style, { left: spot.x * 100 + '%', top: spot.y * 100 + '%', width: w + 'px', height: w * aspect[i] + 'px' });
     box.classList.toggle('mirror', spot.mirror);
     box.hidden = !!spot.off;
